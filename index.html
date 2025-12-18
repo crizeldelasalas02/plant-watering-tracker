@@ -1,0 +1,416 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Mom - Water Tracker</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palette: Cottagecore / Earthy */
+            --bg-cream: #fdfbf7;
+            --paper: #f4f1ea;
+            --text-brown: #4a3b2a;
+            --sage-green: #8da399;
+            --deep-green: #4b6b5d;
+            --happy-green: #6b8c42;
+            --thirsty-red: #c06c5b;
+            --soil: #8c705f;
+            --shadow: rgba(74, 59, 42, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#e3dec9 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-brown);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        /* Header Section */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            color: var(--deep-green);
+            margin-bottom: 0.2rem;
+            font-style: italic;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: var(--soil);
+            font-weight: 300;
+        }
+
+        /* Input Section */
+        .controls {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--shadow);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            border: 1px solid #e6e0d4;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soil);
+            font-weight: 700;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #dcd6c8;
+            border-radius: 8px;
+            background-color: var(--paper);
+            font-family: 'Lato', sans-serif;
+            font-size: 1rem;
+            color: var(--text-brown);
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--sage-green);
+        }
+
+        button.add-btn {
+            padding: 12px 24px;
+            background-color: var(--deep-green);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button.add-btn:hover {
+            background-color: #3a5448;
+        }
+
+        button.add-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Grid Layout */
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* Plant Card */
+        .plant-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 4px 10px var(--shadow);
+            border: 1px solid #eee;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .plant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background-color: var(--sage-green);
+        }
+
+        .plant-card.thirsty::before {
+            background-color: var(--thirsty-red);
+        }
+
+        .plant-card.happy::before {
+            background-color: var(--happy-green);
+        }
+
+        .plant-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            margin-top: 10px;
+        }
+
+        .plant-name {
+            font-size: 1.5rem;
+            margin: 5px 0;
+            color: var(--text-brown);
+        }
+
+        .plant-status {
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .status-happy {
+            background-color: #eaf5e1;
+            color: var(--happy-green);
+        }
+
+        .status-thirsty {
+            background-color: #fce8e6;
+            color: var(--thirsty-red);
+            animation: pulse 2s infinite;
+        }
+
+        .details {
+            font-size: 0.9rem;
+            color: var(--soil);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        /* Buttons within Card */
+        .card-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .water-btn {
+            flex: 1;
+            background-color: var(--bg-cream);
+            border: 2px solid var(--sage-green);
+            color: var(--deep-green);
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .water-btn:hover {
+            background-color: var(--sage-green);
+            color: white;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #d1d1d1;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 10px;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: var(--thirsty-red);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: var(--sage-green);
+            margin-top: 50px;
+            font-style: italic;
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Plant Mom</h1>
+        <p>Keep your botanical babies hydrated and happy.</p>
+    </header>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="plantName">Plant Name</label>
+            <input type="text" id="plantName" placeholder="e.g. Monstera" required>
+        </div>
+        <div class="input-group">
+            <label for="waterFreq">Water Every (Days)</label>
+            <input type="number" id="waterFreq" placeholder="e.g. 7" min="1" required>
+        </div>
+        <button class="add-btn" onclick="addPlant()">Add to Garden</button>
+    </div>
+
+    <div id="garden" class="garden-grid">
+        </div>
+
+    <div id="emptyState" class="empty-state">
+        <p>Your garden is empty. Add a plant above to get started!</p>
+    </div>
+
+    <script>
+        // --- Logic & State Management ---
+
+        // Load plants from local storage or initialize empty array
+        let plants = JSON.parse(localStorage.getItem('plantMomData')) || [];
+
+        // DOM Elements
+        const gardenGrid = document.getElementById('garden');
+        const plantNameInput = document.getElementById('plantName');
+        const waterFreqInput = document.getElementById('waterFreq');
+        const emptyState = document.getElementById('emptyState');
+
+        // Initial Render
+        renderGarden();
+
+        function addPlant() {
+            const name = plantNameInput.value.trim();
+            const freq = parseInt(waterFreqInput.value);
+
+            if (!name || !freq || freq < 1) {
+                alert("Please enter a valid name and number of days.");
+                return;
+            }
+
+            const newPlant = {
+                id: Date.now(), // Unique ID based on timestamp
+                name: name,
+                frequency: freq,
+                lastWatered: new Date().toISOString() // Defaults to watered "now"
+            };
+
+            plants.push(newPlant);
+            saveAndRender();
+            
+            // Clear inputs
+            plantNameInput.value = '';
+            waterFreqInput.value = '';
+        }
+
+        function deletePlant(id) {
+            if(confirm("Remove this plant from your garden?")) {
+                plants = plants.filter(plant => plant.id !== id);
+                saveAndRender();
+            }
+        }
+
+        function waterPlant(id) {
+            const plant = plants.find(p => p.id === id);
+            if (plant) {
+                plant.lastWatered = new Date().toISOString();
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('plantMomData', JSON.stringify(plants));
+            renderGarden();
+        }
+
+        function renderGarden() {
+            gardenGrid.innerHTML = '';
+            
+            if (plants.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            plants.forEach(plant => {
+                const now = new Date();
+                const lastWatered = new Date(plant.lastWatered);
+                
+                // Calculate next watering date
+                const nextWaterDate = new Date(lastWatered);
+                nextWaterDate.setDate(lastWatered.getDate() + plant.frequency);
+
+                // Calculate days remaining
+                const timeDiff = nextWaterDate - now;
+                const daysRemaining = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+
+                // Determine Status
+                let isThirsty = daysRemaining <= 0;
+                let statusClass = isThirsty ? 'thirsty' : 'happy';
+                let statusText = isThirsty ? 'Thirsty!' : 'Happy';
+                let badgeClass = isThirsty ? 'status-thirsty' : 'status-happy';
+                
+                // Friendly text for date
+                let dayText = isThirsty 
+                    ? `Overdue by ${Math.abs(daysRemaining)} day(s)` 
+                    : `Water in ${daysRemaining} day(s)`;
+
+                if(daysRemaining === 0) dayText = "Water today!";
+
+                // Create Card HTML
+                const card = document.createElement('div');
+                card.className = `plant-card ${statusClass}`;
+                card.innerHTML = `
+                    <div class="plant-icon">🌿</div>
+                    <h3 class="plant-name">${plant.name}</h3>
+                    <div class="plant-status ${badgeClass}">${statusText}</div>
+                    <div class="details">
+                        Every ${plant.frequency} days<br>
+                        <strong>${dayText}</strong>
+                    </div>
+                    <div class="card-actions">
+                        <button class="delete-btn" onclick="deletePlant(${plant.id})" title="Remove Plant">&times;</button>
+                        <button class="water-btn" onclick="waterPlant(${plant.id})">Water Me 💧</button>
+                    </div>
+                `;
+
+                gardenGrid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
